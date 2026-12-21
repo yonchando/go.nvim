@@ -1,0 +1,106 @@
+*golang.txt*  Go CLI helpers for Neovim
+
+==============================================================================
+CONTENTS                                                     *golang* *go.nvim*
+
+  1. Commands ........................................ |golang-commands|
+  2. Lua API ......................................... |golang-api|
+  3. Tests ........................................... |golang-tests|
+  4. Output .......................................... |golang-output|
+  5. Options ......................................... |golang-options|
+  6. Highlights ...................................... |golang-highlights|
+
+==============================================================================
+1. COMMANDS                                                *golang-commands*
+
+:Go                                                                    *:Go*
+    Pick a go command (run, build, test, vet, fmt, mod tidy, get,
+    generate, lint, …) with Telescope or |vim.ui.select()|.
+
+:Go {args}
+    Run `go {args}` from the module root (the folder with go.mod).
+
+:GoTest [{flag}|{path}]                                            *:GoTest*
+    -n (default)  test / subtest / table case under the cursor
+    -f            every test of the current _test.go (foo.go: foo_test.go)
+    -p            the current package
+    -a            go test ./...
+    -l            pick a test of the current file and run it
+    -lp           pick a test of the current package and run it
+    -L            re-run the last test command
+    -o            show / hide the go test terminal
+    {path}        a _test.go file, a .go file, or a folder (./dir/...)
+
+:GoOutput                                                        *:GoOutput*
+    Show / hide the latest result: the output split or the last terminal.
+
+==============================================================================
+2. LUA API                                                      *golang-api*
+
+All functions are on `require('golang')`.
+
+setup({opts})              Configure, see |golang-options|.
+cmd({args})                Run go arguments (string or list) from the root.
+run_entry({name})          Run a |:Go| picker entry by name ("build", …).
+test_nearest()             Same as `:GoTest -n`.
+test_file({path}?)         Same as `:GoTest -f`.
+test_package({path}?)      Same as `:GoTest -p`.
+test_all()                 Same as `:GoTest -a`.
+test_list({scope}?)        Same as `:GoTest -l` ("package" for -lp).
+test_last()                Same as `:GoTest -L`.
+test_path({path})          Same as `:GoTest {path}`.
+test_from_tree()           test_path() on the nvim-tree node under the cursor.
+output()                   Same as |:GoOutput|.
+test_output()              Same as `:GoTest -o`.
+
+Example: >lua
+    vim.keymap.set('n', '<leader>tn', require('golang').test_nearest)
+    vim.keymap.set('n', '<leader>gm', function()
+        require('golang').cmd('mod tidy')
+    end)
+<
+==============================================================================
+3. TESTS                                                      *golang-tests*
+
+Runs are `go test <test.args> [-run pattern] ./pkg` from the module root.
+Each name part is anchored, so `TestX/sub case` runs as
+`-run ^TestX$/^sub_case$`. With the cursor in a test table row
+(`{name: "big one", ...}`) above `t.Run(tt.name, ...)`, only that case
+runs. Benchmarks run with `-run ^$ -bench ...`.
+
+==============================================================================
+4. OUTPUT                                                    *golang-output*
+
+Short commands stream into a bottom split, and the rest run in a
+|:terminal|. When a command ends, compile errors, vet reports, test failure
+locations and panic frames in the module are put in the |quickfix| list.
+<CR> on a `file.go:12` line opens that location.
+
+`q` hides an output window and keeps the result. |:GoOutput| brings it
+back. `:bd` discards it (`:bd!` on a running terminal also stops it).
+
+==============================================================================
+5. OPTIONS                                                  *golang-options*
+>lua
+    {
+      go = 'go',
+      runner = nil,            -- 'job' | 'terminal' to force one
+      picker = 'telescope',    -- or 'select'
+      terminal = { position = 'botright', size = 15 },
+      output = { size = 10, auto_close = false },
+      quickfix = { open = false },
+      highlight = true,
+      focus = true,            -- cursor into the output window on run
+      test = { args = { '-v', '-count=1' }, recursive_dirs = true },
+      lint = { cmd = { 'golangci-lint', 'run' } },
+    }
+<
+==============================================================================
+6. HIGHLIGHTS                                            *golang-highlights*
+
+GolangPass GolangFail GolangSkip GolangRun GolangTestName GolangPackage
+GolangPath GolangPathUnderline GolangLineNr GolangDuration GolangCoverage
+
+All are defined with `default = true`. Link them to change the colors.
+
+ vim:tw=78:ts=8:ft=help:norl:
