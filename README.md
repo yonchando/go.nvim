@@ -1,6 +1,6 @@
 # go.nvim
 
-Go CLI helpers for Neovim (0.11+). It covers the `go` commands you run every day, each one bindable to a key without opening a panel, plus test helpers: list tests, run the test under the cursor, run the current file's tests, or test any path (such as the nvim-tree node under the cursor).
+Go CLI helpers for Neovim (0.11+). It covers the `go` commands you run every day, each one bindable to a key, plus test helpers: list tests, run the test under the cursor, run the current file's tests, or test any path (such as the nvim-tree node under the cursor).
 
 The Lua module is `golang` (`require('golang')`), so it does not clash with ray-x/go.nvim's `require('go')`.
 
@@ -41,7 +41,7 @@ When a command ends, compile errors, `vet` reports, `t.Error` locations and pani
 
 The output is **colored**: `ok` / `PASS` green, `FAIL` / `panic:` red, `SKIP` / `[no test files]` yellow, `=== RUN` dimmed, test names, packages, durations, coverage, and underlined `file.go` paths with their `:line:col`. See [Highlights](#highlights).
 
-## Keymaps (no panel needed)
+## Keymaps
 
 ```lua
 local go = require("golang")
