@@ -8,7 +8,9 @@ The Lua module is `golang` (`require('golang')`), so it does not clash with ray-
 - `:Go <args>`: run any `go` arguments from the module root, with completion.
 - `:GoTest`: run the nearest test, the file, the package, everything, a path, a picked test, or the last run.
 
-## Install (lazy.nvim)
+## Install
+
+### lazy.nvim
 
 ```lua
 {
@@ -20,6 +22,21 @@ The Lua module is `golang` (`require('golang')`), so it does not clash with ray-
   opts = {},
 }
 ```
+
+### vim.pack (Neovim 0.12+)
+
+```lua
+vim.pack.add({
+  -- optional: picker + preview (falls back to vim.ui.select)
+  "https://github.com/nvim-lua/plenary.nvim",
+  "https://github.com/nvim-telescope/telescope.nvim",
+  "https://github.com/yonchando/go.nvim",
+})
+
+require("golang").setup()
+```
+
+Call `setup()` (lazy.nvim does it for you through `opts`): it enables the colored output. Without it the commands still work, but the output is plain.
 
 ## How commands run
 
@@ -120,7 +137,7 @@ With other explorers, pass the path yourself: `require("golang").test_path(path)
 
 ## Highlights
 
-All groups are defined with `default = true`. Override them in your colorscheme or after `setup()`.
+Highlighting is enabled by `setup()`, so call it (or set `opts` in lazy.nvim). All groups are defined with `default = true`. Override them in your colorscheme or after `setup()`.
 
 | Group | Default link | Used for |
 |---|---|---|
